@@ -234,17 +234,11 @@ h3 + p {
 .button:focus-visible svg {
   transform: translateX(3px);
 }
-.primary,
-.community {
+.primary {
   color: white;
   background: #35452c;
   border-color: #35452c;
 }
-.community {
-  background: #052c65;
-  border-color: #052c65;
-}
-
 .site-header,
 .site-footer,
 .feature {

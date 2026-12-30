@@ -1,6 +1,45 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('migration labels fit their boxes and the community CTA uses olive', async ({
+  page,
+}) => {
+  for (const [route, width] of [
+    ['/', 1440],
+    ['/', 320],
+    ['/work/trading-platform/', 390],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const inBounds = await page.locator('.migration svg').evaluate((svg) => {
+      const boxes = [...svg.querySelectorAll('rect')].map((box) =>
+        box.getBBox(),
+      );
+      const labels = [...svg.querySelectorAll('text')].slice(2, 4);
+      return labels.map((label, index) => {
+        const text = label.getBBox();
+        const box = boxes[index];
+        const padding = 4;
+        return (
+          text.x >= box.x + padding &&
+          text.y >= box.y + padding &&
+          text.x + text.width <= box.x + box.width - padding &&
+          text.y + text.height <= box.y + box.height - padding
+        );
+      });
+    });
+    expect(inBounds, `${route} at ${width}px`).toEqual([true, true]);
+  }
+  await page.goto('/about/#community');
+  const cta = page.getByRole('link', { name: /Visit CSE-Pothik/ });
+  await expect(cta).toHaveAttribute('href', 'https://www.cse-pothik.com/');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(cta).toHaveCSS('background-color', 'rgb(53, 69, 44)');
+  }
+});
+
 test('desktop navigation, history, theme, and legacy anchor', async ({
   page,
 }) => {
