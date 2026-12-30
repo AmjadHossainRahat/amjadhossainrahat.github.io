@@ -16,6 +16,9 @@ for (const file of files) {
 }
 
 const ids = new Map();
+const titles = new Set();
+const descriptions = new Set();
+const canonicals = new Set();
 for (const [file, html] of markup) {
   assert.equal([...html.matchAll(/<h1[\s>]/g)].length, 1, file);
   assert.match(html, /<title>[^<]+<\/title>/);
@@ -24,6 +27,47 @@ for (const [file, html] of markup) {
     html,
     file === '404.html' ? /content="noindex"/ : /rel="canonical"/,
   );
+  if (file !== '404.html') {
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    const description = html.match(
+      /<meta name="description" content="([^"]+)"/,
+    )[1];
+    const canonical = new URL(file.replace(/index\.html$/, ''), origin + '/')
+      .href;
+    assert(!titles.has(title), `Duplicate title in ${file}`);
+    assert(!descriptions.has(description), `Duplicate description in ${file}`);
+    assert(
+      html.includes(`rel="canonical" href="${canonical}"`),
+      `Canonical for ${file}`,
+    );
+    assert(
+      html.includes(`property="og:url" content="${canonical}"`),
+      `Open Graph URL for ${file}`,
+    );
+    assert.doesNotMatch(html, /<meta name="robots"[^>]*noindex/);
+    if (/^work\/.+\/index\.html$/.test(file)) {
+      const data = JSON.parse(
+        html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1],
+      );
+      assert(
+        data['@graph'].some(
+          (entry) =>
+            entry['@type'] === 'Article' &&
+            entry.mainEntityOfPage === canonical,
+        ),
+      );
+      assert(
+        data['@graph'].some(
+          (entry) =>
+            entry['@type'] === 'BreadcrumbList' &&
+            entry.itemListElement.at(-1).item === canonical,
+        ),
+      );
+    }
+    titles.add(title);
+    descriptions.add(description);
+    canonicals.add(canonical);
+  }
   const values = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(values).size, values.length, `Duplicate id in ${file}`);
   ids.set(file, new Set(values));
@@ -71,7 +115,11 @@ for (const hash of [
 assert.equal(
   [...markup.keys()].filter((file) => /^work\/.+\/index\.html$/.test(file))
     .length,
-  9,
+  10,
+);
+assert(
+  markup.has('work/health-sector-product-engineering/index.html'),
+  'Health-sector case study',
 );
 for (const file of [
   'robots.txt',
@@ -83,6 +131,20 @@ for (const file of [
 ])
   assert(files.has(file), file);
 for (const file of files) assert(!/^(?:docs\/|src\/|\.env)/.test(file), file);
+const sitemap = await readFile(new URL('sitemap-0.xml', root), 'utf8');
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (match) => match[1],
+);
+assert.equal(
+  locations.length,
+  canonicals.size,
+  'One sitemap URL per indexable page',
+);
+assert.deepEqual(
+  new Set(locations),
+  canonicals,
+  'Sitemap URLs must match the canonical pages',
+);
 
 async function bytes(pattern) {
   let total = 0;

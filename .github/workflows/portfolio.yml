@@ -38,7 +38,7 @@ jobs:
       - run: yarn playwright install --with-deps chromium firefox webkit
       - run: yarn check
       - run: yarn npm audit --all --recursive --severity moderate
-      - name: Review mobile performance
+      - name: Review mobile and desktop performance
         run: |
           yarn preview --host 127.0.0.1 --port 4321 &
           preview_pid=$!

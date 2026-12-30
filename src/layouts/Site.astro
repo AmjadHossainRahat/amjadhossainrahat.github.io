@@ -9,11 +9,15 @@ interface Props {
   title: string;
   description?: string;
   missing?: boolean;
+  structuredData?: Record<string, unknown>;
+  socialType?: 'website' | 'article';
 }
 const {
   title,
   description = profile.description,
   missing = false,
+  structuredData,
+  socialType = 'website',
 } = Astro.props;
 const pathname = Astro.url.pathname;
 const home = pathname === '/';
@@ -27,14 +31,16 @@ const links = navigation.map(([label, url]) => ({
   url,
   active: url === '/' ? home : pathname.startsWith(url),
 }));
-const person = JSON.stringify({
+const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   jobTitle: profile.title,
   url: Astro.site,
   sameAs: [profile.linkedin, profile.github],
-});
+};
+const metadata = structuredData ?? (home ? person : undefined);
+const jsonLd = metadata && JSON.stringify(metadata).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -63,7 +69,7 @@ const person = JSON.stringify({
     ) : (
       <link rel="canonical" href={canonical} />
     )}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={socialType} />
     <meta property="og:site_name" content="Amjad Hossain" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -79,8 +85,12 @@ const person = JSON.stringify({
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    <meta
+      name="twitter:image:alt"
+      content="Amjad Hossain portfolio preview with a red folding multitool"
+    />
     <link rel="icon" href="/favicon.ico" />
-    {home && <script type="application/ld+json" set:html={person} />}
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <script is:inline>
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         const transition = document.createElement('style');

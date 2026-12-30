@@ -14,6 +14,8 @@ export const collections = {
       title,
       summary,
       domain: title,
+      description: z.string().min(70).max(170),
+      focus: z.array(title).min(2).max(4),
       order: z.number().int().positive(),
       published: z.boolean(),
     }),

@@ -102,4 +102,22 @@ window.addEventListener('pagehide', teardown);
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) void mount();
 });
-void mount();
+
+// Let the first paint and hero assets finish before starting decorative motion.
+function startAfterPaint() {
+  if (!allow.matches) return;
+  requestAnimationFrame(() => {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => {
+        void mount();
+      });
+    } else {
+      setTimeout(() => {
+        void mount();
+      }, 120);
+    }
+  });
+}
+
+if (document.readyState === 'complete') startAfterPaint();
+else window.addEventListener('load', startAfterPaint, { once: true });

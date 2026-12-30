@@ -1,5 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+interface Props {
+  heading?: 'h2' | 'h3';
+}
+const { heading: Heading = 'h3' } = Astro.props;
 const entries = (
   await getCollection('writing', ({ data }) => data.published)
 ).sort((a, b) => b.data.date.localeCompare(a.data.date));
@@ -14,11 +18,11 @@ const format = new Intl.DateTimeFormat('en', {
     <article class="card" id={id}>
       <p class="kicker">{data.topic}</p>
       <time datetime={data.date}>{format.format(new Date(data.date))}</time>
-      <h3>
+      <Heading class="article-title">
         <a href={data.url}>
           {data.title} <span aria-hidden="true">↗</span>
         </a>
-      </h3>
+      </Heading>
       <p>{data.summary}</p>
     </article>
   ))}

@@ -20,7 +20,7 @@ yarn check
 yarn npm audit --all --recursive --severity moderate
 ```
 
-Run `yarn test:perf` with the production preview running. It records three mobile Lighthouse runs per route in `.lhci/` and checks their medians. Lighthouse TBT is a lab measurement. Field INP requires real-user data.
+Run `yarn test:perf` with the production preview running. It records three Lighthouse runs per device profile and route in `.lhci/`, using the mobile and desktop presets. It checks median scores and Core Web Vitals lab measurements for Home, Work, the featured case study, the decision lab, and Writing. Lighthouse TBT is a lab measurement. Field INP requires real-user data.
 
 ## Content and release
 

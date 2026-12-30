@@ -641,15 +641,78 @@ h3 + p {
 }
 .case-layout {
   display: grid;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+  gap: clamp(1rem, 4vw, 4rem);
   align-items: start;
 }
-.case-with-diagram {
-  grid-template-columns: 1fr 1.1fr;
+.case-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.case-hero {
+  max-width: none;
+  margin-block: 1.25rem 2rem;
+  padding: clamp(1.35rem, 5vw, 4.5rem);
+  border-radius: 0.85rem;
+}
+.case-hero h1 {
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+.case-hero .lede {
+  color: inherit;
+}
+.case-sidebar {
+  border-top: 3px solid var(--brass);
+}
+.case-sidebar h2 {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+.case-sidebar nav {
+  border-top: 1px solid var(--border);
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+}
+.case-sidebar nav ul {
+  padding-inline-start: 1.05rem;
+}
+.case-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+}
+.case-topics li {
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  color: var(--muted);
+  padding: 0.22rem 0.5rem;
+  font-size: 0.8rem;
+}
+.case-narrative {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: clamp(0.85rem, 2.5vw, 2rem);
+}
+.card .article-title {
+  font-size: clamp(1.25rem, 1.7vw, 1.55rem);
 }
 .case-diagram {
   padding: 1rem;
   border-radius: 0.65rem;
+  max-width: 47rem;
+  margin-bottom: 2rem;
+}
+@media (max-width: 720px) {
+  .case-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-sidebar {
+    grid-row: 1;
+  }
 }
 .journey-preview {
   display: grid;
@@ -857,7 +920,6 @@ h3 + p {
     margin-top: 0.4rem;
   }
   .feature-grid,
-  .case-with-diagram,
   .three {
     grid-template-columns: minmax(0, 1fr);
   }

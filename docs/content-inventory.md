@@ -13,4 +13,6 @@ Source: owner-maintained `index.html` at `565e212`. All original homepage fragme
 | writing | Home writing preview and /writing/ with all three supplied LinkedIn links and dates |
 | contact | Site footer and /contact/ with existing LinkedIn and GitHub URLs |
 
-No public résumé, email, employer names, or additional project evidence was supplied. The conceptual trading sequence shows only publicly described phases and boundaries. Existing root asset URLs are preserved in output.
+The owner separately supplied a Norway-based health-sector project for `/work/health-sector-product-engineering/`. The overview covers the supplied roles and omits the organization name.
+
+No public résumé or email was supplied. The conceptual trading sequence shows only publicly described phases and boundaries. Existing root asset URLs are preserved in output.

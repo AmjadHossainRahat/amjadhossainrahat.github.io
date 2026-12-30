@@ -3,13 +3,13 @@ import { getCollection } from 'astro:content';
 import Site from '../../layouts/Site.astro';
 import PageIntro from '../../components/PageIntro.astro';
 const description =
-  'Selected projects across trading, banking, public-sector systems, and platform engineering.';
+  'Explore ten engineering case studies by Amjad Hossain, covering trading platform migrations, banking architecture, health-sector products, and public systems.';
 const entries = (
   await getCollection('work', ({ data }) => data.published)
 ).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<Site title="Work" description={description}>
+<Site title="Engineering Case Studies" description={description}>
   <div class="shell page">
     <PageIntro
       label="Selected engineering challenges"
@@ -32,6 +32,11 @@ const entries = (
             </a>
           </h2>
           <p>{data.summary}</p>
+          <ul class="case-topics" aria-label="Engineering focus">
+            {data.focus.map((area) => (
+              <li>{area}</li>
+            ))}
+          </ul>
         </article>
       ))}
     </div>
