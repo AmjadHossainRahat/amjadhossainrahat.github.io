@@ -125,6 +125,26 @@ test('desktop navigation, history, theme, and legacy anchor', async ({
   expect(errors).toEqual([]);
 });
 
+test('reload restores an off-screen URL fragment after history navigation', async ({
+  page,
+}) => {
+  await page.goto('/#writing');
+  const heading = page.locator('#writing h2');
+  await expect(heading).toBeInViewport();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Work', exact: true })
+    .click();
+  await page.goBack();
+  await expect(page).toHaveURL(/#writing$/);
+  await expect(heading).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(heading).not.toBeInViewport();
+  await page.reload();
+  await expect(page).toHaveURL(/#writing$/);
+  await expect(heading).toBeInViewport();
+});
+
 test('mobile menu and reduced-motion decision lab', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

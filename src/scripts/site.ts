@@ -25,6 +25,43 @@ window.addEventListener('pageshow', () => {
   if (menu) menu.open = false;
 });
 
+// A reload can restore the saved scroll position instead of the URL fragment.
+if (
+  window.location.hash &&
+  performance
+    .getEntriesByType('navigation')
+    .some(
+      (entry) =>
+        entry instanceof PerformanceNavigationTiming && entry.type === 'reload',
+    )
+) {
+  const fragment = window.location.hash;
+  let target: HTMLElement | null = null;
+  try {
+    target = document.getElementById(decodeURIComponent(fragment.slice(1)));
+  } catch {
+    // Invalid percent escapes cannot identify a fragment target.
+  }
+  window.addEventListener(
+    'pageshow',
+    () => {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!target || window.location.hash !== fragment) return;
+          const { top, bottom } = target.getBoundingClientRect();
+          const headerBottom =
+            document.querySelector('.site-header')?.getBoundingClientRect()
+              .bottom ?? 0;
+          if (top >= innerHeight || bottom <= headerBottom) {
+            target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        }),
+      );
+    },
+    { once: true },
+  );
+}
+
 const progress = document.querySelector<HTMLElement>('#progress');
 if (progress) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
