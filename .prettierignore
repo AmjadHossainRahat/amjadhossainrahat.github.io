@@ -1,0 +1,16 @@
+/.github
+/docs
+/AGENTS.md
+/index.html
+/style.css
+/sitemap.xml
+/robots.txt
+/public
+/dist
+/.astro
+/.yarn
+/.yarn-bootstrap.cjs
+/yarn.lock
+/test-results
+/playwright-report
+/.lhci

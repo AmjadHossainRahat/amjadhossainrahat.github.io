@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import PageIntro from '../components/PageIntro.astro';
+const entries = (await getCollection('career')).sort((a, b) =>
+  a.id.localeCompare(b.id),
+);
+const description =
+  'From systems-level engineering to enterprise modernization, technical leadership, and architecture advisory.';
+---
+
+<Site title="Journey" description={description}>
+  <div class="shell page">
+    <PageIntro
+      label="Career"
+      title="My engineering journey"
+      description={description}
+    />
+    <ol class="career">
+      {entries.map(({ id, data }) => (
+        <li id={id}>
+          <>
+            <p class="kicker">{data.period}</p>
+            <h2>{data.title}</h2>
+            <p>{data.summary}</p>
+          </>
+        </li>
+      ))}
+    </ol>
+    <div class="actions">
+      <a class="button" href="/about/">
+        About me →
+      </a>
+      <a class="button" href="/contact/">
+        Get in touch →
+      </a>
+    </div>
+  </div>
+</Site>

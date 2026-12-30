@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import PageIntro from '../../components/PageIntro.astro';
+const description =
+  'Selected projects across trading, banking, public-sector systems, and platform engineering.';
+const entries = (
+  await getCollection('work', ({ data }) => data.published)
+).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Site title="Work" description={description}>
+  <div class="shell page">
+    <PageIntro
+      label="Selected engineering challenges"
+      title="Work"
+      description={description}
+    />
+    <div class="card-grid three">
+      {entries.map(({ id, data }) => (
+        <article class="card">
+          <p class="kicker">{data.domain}</p>
+          <h2
+            style={
+              id === 'trading-platform'
+                ? 'view-transition-name: trading-title'
+                : undefined
+            }
+          >
+            <a href={`/work/${id}/`}>
+              {data.title} <span aria-hidden="true">↗</span>
+            </a>
+          </h2>
+          <p>{data.summary}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Site>

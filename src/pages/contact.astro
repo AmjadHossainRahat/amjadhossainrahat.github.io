@@ -1,0 +1,25 @@
+---
+import Site from '../layouts/Site.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { profile } from '../data/portfolio';
+const description =
+  'Connect with me about engineering leadership, architecture advisory, or a platform modernization challenge.';
+---
+
+<Site title="Contact" description={description}>
+  <div class="shell page">
+    <PageIntro
+      label="Get in touch"
+      title="Let’s talk engineering."
+      description={description}
+    />
+    <div class="actions">
+      <a class="button primary" href={profile.linkedin}>
+        Connect on LinkedIn ↗
+      </a>
+      <a class="button" href={profile.github}>
+        View my GitHub ↗
+      </a>
+    </div>
+  </div>
+</Site>

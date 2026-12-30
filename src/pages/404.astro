@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro';
+---
+
+<Site
+  title="Page not found"
+  description="Find your way back to the portfolio."
+  missing
+>
+  <div class="shell page">
+    <p class="kicker">404</p>
+    <h1>Page not found</h1>
+    <p>Continue to the homepage, selected work, or writing.</p>
+    <div class="actions">
+      <a class="button primary" href="/">
+        Home
+      </a>
+      <a class="button" href="/work/">
+        Work
+      </a>
+      <a class="button" href="/writing/">
+        Writing
+      </a>
+    </div>
+  </div>
+</Site>

@@ -1,0 +1,95 @@
+---
+import Site from '../layouts/Site.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { profile } from '../data/portfolio';
+const expertise = [
+  [
+    'Software architecture',
+    'Domain boundaries, distributed architecture, APIs, integration patterns, event-driven systems, and design for change.',
+  ],
+  [
+    'Platform modernization',
+    'Legacy modernization, monolith decomposition, phased migration, backward compatibility, and controlled rollouts.',
+  ],
+  [
+    'Technical leadership',
+    'Architecture decisions, design and code review, engineering standards, mentoring, and problem resolution.',
+  ],
+  [
+    'Data and integration',
+    'Data ownership, consistency, migration, messaging, interoperability, and lifecycle considerations.',
+  ],
+  [
+    'Security and quality',
+    'Secure SDLC, application and API security, SAST, DAST, SCA, and testing strategy.',
+  ],
+  [
+    'AI-assisted engineering',
+    'Agentic workflows, context and prompt engineering, token efficiency, human review, and governance.',
+  ],
+];
+---
+
+<Site
+  title="About"
+  description="Meet Amjad Hossain, an engineering lead working across architecture, modernization, team development, and community mentorship."
+>
+  <div class="shell page">
+    <PageIntro
+      label={profile.title}
+      title="About Amjad Hossain"
+      description={profile.description}
+    />
+    <section id="expertise" class="band">
+      <h2>Core expertise</h2>
+      <p>
+        My production experience spans C, C#, Java, Python, and TypeScript, with
+        limited production exposure to Go.
+      </p>
+      <div class="card-grid three">
+        {expertise.map(([title, text]) => (
+          <article class="card">
+            <>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </>
+          </article>
+        ))}
+      </div>
+    </section>
+    <div class="supporting band">
+      <section id="community">
+        <h2>CSE-Pothik</h2>
+        <p>
+          I created CSE-Pothik as a volunteer initiative to give CSE students
+          free, practical guidance on careers, foundational skills, and
+          navigating the AI era.
+        </p>
+        <a class="button community" href={profile.community}>
+          Visit CSE-Pothik ↗
+        </a>
+      </section>
+      <section id="recognition">
+        <h2>Recognition</h2>
+        <ul>
+          <li>Spoke on ML.NET at a national .NET conference</li>
+          <li>Received a company-wide outstanding-performance award</li>
+          <li>Competitive programming background</li>
+          <li>Architecture and engineering trainer and mentor</li>
+        </ul>
+      </section>
+      <section id="global-experience">
+        <h2>Global experience</h2>
+        <p>
+          UK and global trading, Swiss InsurTech, Malaysian Web3, enterprise
+          banking in Bangladesh, and public-sector systems in Bangladesh and
+          Germany.
+        </p>
+        <p>
+          Client-site engagements in Switzerland and Luxembourg, and remote
+          engineering with UK-, Malaysia-, and Malta-based organizations.
+        </p>
+      </section>
+    </div>
+  </div>
+</Site>

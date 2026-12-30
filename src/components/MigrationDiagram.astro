@@ -1,0 +1,63 @@
+---
+interface Props {
+  instance: string;
+}
+const { instance } = Astro.props;
+---
+
+<figure class="migration" data-reveal>
+  <svg
+    viewBox="0 0 550 172"
+    role="img"
+    aria-labelledby={`${instance}-title ${instance}-desc`}
+  >
+    <title id={`${instance}-title`}>
+      Trading-platform migration, conceptual overview
+    </title>
+    <desc id={`${instance}-desc`}>
+      Customer accounts moved from the legacy trading platform to a distributed
+      trading platform in phases. This diagram describes the published migration
+      at a high level.
+    </desc>
+    <defs>
+      <marker
+        id={`${instance}-arrow`}
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M1 1l8 4-8 4" fill="none" stroke="currentColor"></path>
+      </marker>
+    </defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <rect x="9" y="57" width="206" height="74" rx="7"></rect>
+      <rect x="335" y="57" width="206" height="74" rx="7"></rect>
+      <path
+        class="diagram-flow"
+        d="M216 94H332"
+        marker-end={`url(#${instance}-arrow)`}
+      ></path>
+    </g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="112" y="36">
+        Before
+      </text>
+      <text x="438" y="36">
+        After
+      </text>
+      <text x="112" y="100">
+        Legacy platform
+      </text>
+      <text x="438" y="100">
+        Distributed platform
+      </text>
+      <text x="274" y="151">
+        Phased account migration
+      </text>
+    </g>
+  </svg>
+  <figcaption>Conceptual view of the migration.</figcaption>
+</figure>

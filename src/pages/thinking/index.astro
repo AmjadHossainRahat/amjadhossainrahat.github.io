@@ -1,0 +1,104 @@
+---
+import Site from '../../layouts/Site.astro';
+import PageIntro from '../../components/PageIntro.astro';
+const description =
+  'How I approach architecture, team leadership, security, and AI-assisted development.';
+---
+
+<Site title="Thinking" description={description}>
+  <div class="shell page">
+    <PageIntro
+      label="Engineering philosophy"
+      title="How I think"
+      description={description}
+    />
+    <section class="band" id="approach">
+      <h2>Architecture principles</h2>
+      <div class="card-grid four">
+        <article class="card">
+          <h3>Start with the purpose</h3>
+          <p>
+            Evaluate decisions against customer, business, and operational
+            outcomes.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Keep systems understandable</h3>
+          <p>
+            Prefer modular designs that are practical to operate and evolve.
+          </p>
+        </article>
+        <article class="card" id="security">
+          <h3>Design for security and reliability</h3>
+          <p>
+            Include security, observability, and quality from the design stage.
+          </p>
+          <a href="/writing/#prevent-committing-secrets">
+            Writing on secure delivery →
+          </a>
+        </article>
+        <article class="card">
+          <h3>Give people ownership</h3>
+          <p>
+            Build clear standards, ownership, and trust so engineers can make
+            decisions close to the work.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="band" id="leadership">
+      <h2>Leadership &amp; capability building</h2>
+      <div class="card-grid three">
+        <article class="card">
+          <h3>Team leadership</h3>
+          <p>
+            I’ve led teams of 15+ engineers, mentored engineers across
+            experience levels, and worked hands-on in design, review, and
+            problem solving.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Enterprise engineering advisory</h3>
+          <p>
+            I’ve advised a banking solution provider serving two major banks,
+            supported architecture training and engineering documentation, and
+            worked to integrate security testing into QA.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Startup engineering standards</h3>
+          <p>
+            I provided short-term advisory to a stealth-mode startup on
+            development processes, technical standards, and delivery practices.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="band prose" id="ai">
+      <h2>AI-assisted engineering</h2>
+      <p>
+        I use agentic tools for architecture exploration, implementation,
+        testing, review, and documentation. I shape context and prompts, manage
+        review scope and token use, and keep human judgment and oversight in the
+        workflow.
+      </p>
+      <p>
+        Hands-on experience includes ChatGPT, Codex, Microsoft Copilot, and
+        Claude Code.
+      </p>
+      <a href="/writing/#ai-engineering">
+        Read my perspective on engineering in the AI era →
+      </a>
+    </section>
+    <section class="band feature lab-callout">
+      <h2>Architecture decision lab</h2>
+      <p>
+        Explore when a modular application, a separate service, or clearer
+        boundaries are worth pursuing.
+      </p>
+      <a class="button" href="/thinking/decision-lab/">
+        Try the decision lab →
+      </a>
+    </section>
+  </div>
+</Site>

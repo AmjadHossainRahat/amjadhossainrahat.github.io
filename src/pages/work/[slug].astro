@@ -1,0 +1,45 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import MigrationDiagram from '../../components/MigrationDiagram.astro';
+export async function getStaticPaths() {
+  const entries = await getCollection('work', ({ data }) => data.published);
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const trading = entry.id === 'trading-platform';
+---
+
+<Site title={entry.data.title} description={entry.data.summary}>
+  <article class="shell page">
+    <a href="/work/">← All case studies</a>
+    <header class="page-intro">
+      <p class="kicker">{entry.data.domain}</p>
+      <h1 style={trading ? 'view-transition-name: trading-title' : undefined}>
+        {entry.data.title}
+      </h1>
+    </header>
+    <div class:list={['case-layout', { 'case-with-diagram': trading }]}>
+      <div class="prose">
+        <Content />
+      </div>
+      {trading && (
+        <aside class="feature case-diagram">
+          <MigrationDiagram instance="detail" />
+        </aside>
+      )}
+    </div>
+    <div class="actions">
+      <a class="button" href="/contact/">
+        Discuss a similar challenge →
+      </a>
+    </div>
+  </article>
+</Site>

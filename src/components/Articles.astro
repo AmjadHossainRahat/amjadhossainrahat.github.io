@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+const entries = (
+  await getCollection('writing', ({ data }) => data.published)
+).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const format = new Intl.DateTimeFormat('en', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<div class="card-grid three">
+  {entries.map(({ id, data }) => (
+    <article class="card" id={id}>
+      <p class="kicker">{data.topic}</p>
+      <time datetime={data.date}>{format.format(new Date(data.date))}</time>
+      <h3>
+        <a href={data.url}>
+          {data.title} <span aria-hidden="true">↗</span>
+        </a>
+      </h3>
+      <p>{data.summary}</p>
+    </article>
+  ))}
+</div>

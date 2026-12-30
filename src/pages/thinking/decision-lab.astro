@@ -1,0 +1,97 @@
+---
+import Site from '../../layouts/Site.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { options } from '../../data/decision';
+const description =
+  'Explore the trade-offs behind modular applications and independently deployed services in a hypothetical scenario.';
+---
+
+<Site title="Architecture Decision Lab" description={description}>
+  <div class="shell page">
+    <a href="/thinking/">← Thinking</a>
+    <PageIntro
+      label="Educational scenario"
+      title="Architecture decision lab"
+      description={description}
+    />
+    <div class="lab-grid">
+      <form class="card" id="scenario" hidden>
+        <label>
+          Domain boundary
+          <select name="boundary">
+            <option value="unclear">Still being discovered</option>
+            <option value="clear">Clear ownership and contracts</option>
+          </select>
+        </label>
+        <label>
+          Deployment or scale pressure
+          <select name="pressure">
+            <option value="shared">Shared deployments are workable</option>
+            <option value="independent">A component needs independence</option>
+          </select>
+        </label>
+        <label>
+          Operational readiness
+          <select name="operations">
+            <option value="limited">Limited service capacity</option>
+            <option value="ready">
+              Observability, on-call, and recovery in place
+            </option>
+          </select>
+        </label>
+        <button class="button primary">Evaluate scenario</button>
+      </form>
+      <div
+        class="card"
+        aria-live="polite"
+        aria-atomic="true"
+        id="recommendation"
+      >
+        <p class="kicker">Illustrative recommendation</p>
+        <h2 data-result="title">{options.modular.title}</h2>
+        <p data-result="tradeoff">{options.modular.tradeoff}</p>
+        <p data-result="next">{options.modular.next}</p>
+      </div>
+    </div>
+    <section class="band prose">
+      <h2>How the rules work</h2>
+      <ol>
+        <li>When shared deployments work, start with a modular application.</li>
+        <li>
+          When a component needs independence, check whether its boundary and
+          service operations are ready. If either needs work, prepare before
+          extracting.
+        </li>
+        <li>
+          When both are ready, evaluate extracting a single service and measure
+          the effect.
+        </li>
+      </ol>
+      <p>
+        The default example assumes shared deployments are workable. Each choice
+        stays in your browser.
+      </p>
+    </section>
+  </div>
+  <script>
+    import { evaluate } from '../../data/decision';
+    const form = document.querySelector<HTMLFormElement>('#scenario');
+    if (form) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const output = evaluate({
+          boundary: data.get('boundary') === 'clear' ? 'clear' : 'unclear',
+          pressure:
+            data.get('pressure') === 'independent' ? 'independent' : 'shared',
+          operations: data.get('operations') === 'ready' ? 'ready' : 'limited',
+        });
+        for (const [key, value] of Object.entries(output)) {
+          const target = document.querySelector(`[data-result="${key}"]`);
+          if (target) target.textContent = value;
+        }
+      });
+      form.hidden = false;
+    }
+  </script>
+</Site>

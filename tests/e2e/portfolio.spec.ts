@@ -1,0 +1,134 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('desktop navigation, history, theme, and legacy anchor', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/#writing');
+  await expect(page.locator('#writing h2')).toBeInViewport();
+  await page
+    .getByRole('combobox', { name: 'Color theme' })
+    .selectOption('dark');
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Work', exact: true })
+    .click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page
+    .getByRole('link', { name: /Global Trading Platform Modernization/ })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Global Trading',
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#writing$/);
+  await expect(page.locator('#writing h2')).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#writing h2')).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('mobile menu and reduced-motion decision lab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const menu = page.getByText('Menu', { exact: true });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('navigation', { name: 'Mobile navigation' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(
+    page.getByRole('navigation', { name: 'Mobile navigation' }),
+  ).toBeHidden();
+  await page.goto('/thinking/decision-lab/');
+  await page.getByLabel('Domain boundary').selectOption('clear');
+  await page
+    .getByLabel('Deployment or scale pressure')
+    .selectOption('independent');
+  await page.getByLabel('Operational readiness').selectOption('ready');
+  await page.getByRole('button', { name: 'Evaluate scenario' }).click();
+  await expect(page.locator('#recommendation')).toContainText(
+    'Evaluate extracting one service',
+  );
+});
+
+test('core routes and navigation without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/#expertise');
+    await expect(page.locator('.capabilities a')).toHaveCount(7);
+    await page.getByRole('link', { name: 'Problem solving' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Work', exact: true }),
+    ).toBeVisible();
+    await page.getByText('Menu', { exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Mobile navigation' })
+      .getByRole('link', { name: 'Thinking' })
+      .click();
+    await page.getByRole('link', { name: 'Try the decision lab' }).click();
+    await expect(page.locator('#recommendation')).toContainText(
+      'Start with a modular application',
+    );
+    await expect(
+      page.getByRole('heading', { name: 'How the rules work' }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`accessibility and responsive reflow in ${colorScheme}`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.setTimeout(75_000);
+    test.skip(
+      browserName !== 'chromium',
+      'Run the representative axe pass once.',
+    );
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const width of [320, 390, 768, 1280, 1440, 2080]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      if ([390, 768, 1440].includes(width)) {
+        await page.screenshot({
+          path: testInfo.outputPath(`home-${width}.png`),
+          fullPage: true,
+        });
+      }
+    }
+    for (const route of [
+      '/',
+      '/work/',
+      '/work/trading-platform/',
+      '/thinking/decision-lab/',
+      '/journey/',
+      '/writing/',
+      '/about/',
+      '/contact/',
+      '/404.html',
+    ]) {
+      await page.goto(route);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations, route).toEqual([]);
+    }
+  });
+}

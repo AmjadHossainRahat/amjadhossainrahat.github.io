@@ -1,0 +1,18 @@
+---
+import Site from '../layouts/Site.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Articles from '../components/Articles.astro';
+const description =
+  'Essays on engineering judgment, AI-assisted development, architecture decisions, and secure delivery.';
+---
+
+<Site title="Writing" description={description}>
+  <div class="shell page" id="writing">
+    <PageIntro
+      label="Published on LinkedIn"
+      title="Writing & perspectives"
+      description={description}
+    />
+    <Articles />
+  </div>
+</Site>

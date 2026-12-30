@@ -1,0 +1,226 @@
+---
+import { Image, Picture } from 'astro:assets';
+import {
+  ArrowRight,
+  CalendarDays,
+  Layers,
+  Target,
+  UsersRound,
+} from '@lucide/astro';
+import Site from '../layouts/Site.astro';
+import Articles from '../components/Articles.astro';
+import MigrationDiagram from '../components/MigrationDiagram.astro';
+import { capabilities, intents, profile, stages } from '../data/portfolio';
+import knife from '../assets/knife.webp';
+import landscape from '../assets/landscape.webp';
+
+const facts = [
+  ['13 years', 'Software engineering', CalendarDays],
+  ['15+ engineers', 'Largest team led', UsersRound],
+  ['Multiple domains', 'Finance, public sector, and more', Layers],
+  ['Modernization', 'Reliable, evolvable systems', Target],
+] as const;
+---
+
+<Site title="Home">
+  <section class="hero" id="home">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">
+          {profile.name}
+          <span aria-hidden="true">/</span>
+          {profile.title}
+        </p>
+        <h1>
+          An engineering <em>Swiss Army Knife</em> for complex challenges.
+        </h1>
+        <p class="lede">{profile.description}</p>
+        <div class="actions">
+          <a class="button primary" href="/work/">
+            Explore My Work <ArrowRight size={17} />
+          </a>
+          <a class="button" href="/thinking/">
+            See How I Think
+          </a>
+        </div>
+      </div>
+      <div class="scene" id="expertise">
+        <div class="scenery" aria-hidden="true">
+          <Picture
+            src={landscape}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 900px) 57vw, 100vw"
+            formats={['avif']}
+            fallbackFormat="webp"
+            alt=""
+            loading="eager"
+            fetchpriority="low"
+          />
+        </div>
+        <Image
+          class="knife"
+          src={knife}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 900px) 39vw, (min-width: 625px) 448px, 70vw"
+          format="webp"
+          quality={68}
+          alt="Open red folding multitool"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <svg
+          class="cap-lines"
+          viewBox="0 0 720 480"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M155 130H201L256 180 M154 244H197L255 267 M152 362H203L282 351 M550 79H504L431 128 M550 172H518L488 199 M552 261H523L469 271 M550 352H519L477 335"></path>
+        </svg>
+        <ul class="capabilities" aria-label="Engineering capabilities">
+          {capabilities.map(([label, href, Icon]) => (
+            <li>
+              <a href={href}>
+                <Icon size={21} />
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul class="facts" aria-label="Engineering experience">
+        {facts.map(([value, label, Icon]) => (
+          <li>
+            <>
+              <Icon size={23} />
+              <div>
+                <>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </>
+              </div>
+            </>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="shell band thread" aria-labelledby="paths-title">
+    <div class="split-heading">
+      <h2 id="paths-title">What brings you here?</h2>
+      <p>Choose the path that fits what you’re looking for.</p>
+    </div>
+    <div class="card-grid four">
+      {intents.map(([title, subtitle, href, Icon], i) => (
+        <a
+          class:list={['card', 'intent', { highlighted: i === 0 }]}
+          href={href}
+          data-reveal
+        >
+          <>
+            <Icon size={27} />
+            <h3>{title}</h3>
+            <p>{subtitle}</p>
+            <ArrowRight class="intent-arrow" size={20} />
+          </>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="feature band" id="challenges">
+    <div class="shell feature-grid">
+      <div>
+        <p class="kicker">Featured case study</p>
+        <h2 style="view-transition-name: trading-title">
+          Global trading platform modernization
+        </h2>
+        <p>
+          I led a phased migration from a legacy trading system to a distributed
+          platform.
+        </p>
+        <div class="actions">
+          <a class="button" href="/work/trading-platform/">
+            Read case study <ArrowRight size={17} />
+          </a>
+          <a href="/work/">View all case studies</a>
+        </div>
+      </div>
+      <MigrationDiagram instance="home" />
+      <div class="impact">
+        <p class="kicker">Published outcome</p>
+        <p>Thousands of accounts moved with minimal disruption.</p>
+      </div>
+    </div>
+  </section>
+  <section class="shell band thread journey-preview" id="journey">
+    <div>
+      <h2>My engineering journey</h2>
+      <p>
+        From systems-level engineering to shaping platforms, teams, and
+        engineering standards.
+      </p>
+      <a class="button" href="/journey/">
+        Explore the full journey <ArrowRight size={17} />
+      </a>
+    </div>
+    <ol class="stages">
+      {stages.map(([title, description, Icon]) => (
+        <li data-reveal>
+          <>
+            <span>
+              <Icon size={22} />
+            </span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="shell band thread" id="writing">
+    <div class="split-heading">
+      <h2>Writing &amp; perspectives</h2>
+      <a href="/writing/">
+        All writing <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <Articles />
+  </section>
+  <section class="shell band supporting" aria-label="Background and practices">
+    <div id="community">
+      <h3>CSE-Pothik</h3>
+      <p>
+        Free career guidance for CSE students.{' '}
+        <a href="/about/#community">About the volunteer initiative</a>
+      </p>
+    </div>
+    <div id="recognition">
+      <h3>Recognition</h3>
+      <p>
+        <a href="/about/#recognition">Speaking, awards, and mentoring</a>
+      </p>
+    </div>
+    <div id="global-experience">
+      <h3>Global experience</h3>
+      <p>
+        <a href="/about/#global-experience">
+          International delivery and domains
+        </a>
+      </p>
+    </div>
+    <div id="leadership">
+      <h3>Leadership</h3>
+      <p>
+        <a href="/thinking/#leadership">Team and capability building</a>
+      </p>
+    </div>
+    <div id="approach">
+      <h3>Engineering approach</h3>
+      <p>
+        <a href="/thinking/#approach">Principles and engineering judgment</a>
+      </p>
+    </div>
+  </section>
+  <script>
+    import '../scripts/home-motion';
+  </script>
+</Site>

@@ -1,0 +1,175 @@
+---
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../styles/site.css';
+import serifUrl from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
+import { ArrowUpRight, Menu } from '@lucide/astro';
+import { navigation, profile } from '../data/portfolio';
+
+interface Props {
+  title: string;
+  description?: string;
+  missing?: boolean;
+}
+const {
+  title,
+  description = profile.description,
+  missing = false,
+} = Astro.props;
+const pathname = Astro.url.pathname;
+const home = pathname === '/';
+const pageTitle = home
+  ? 'Amjad Hossain | Tech Problem Solver'
+  : `${title} | Amjad Hossain`;
+const canonical = new URL(pathname, Astro.site);
+const image = new URL('/portfolio-preview.jpg', Astro.site);
+const links = navigation.map(([label, url]) => ({
+  label,
+  url,
+  active: url === '/' ? home : pathname.startsWith(url),
+}));
+const person = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.title,
+  url: Astro.site,
+  sameAs: [profile.linkedin, profile.github],
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#20291d" />
+    {import.meta.env.PORTFOLIO_RELEASE && (
+      <meta
+        name="portfolio-release"
+        content={import.meta.env.PORTFOLIO_RELEASE}
+      />
+    )}
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={serifUrl}
+      crossorigin="anonymous"
+    />
+    {missing ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Amjad Hossain" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Amjad Hossain portfolio preview with a red folding multitool"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <link rel="icon" href="/favicon.ico" />
+    {home && <script type="application/ld+json" set:html={person} />}
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const transition = document.createElement('style');
+        transition.textContent = '@view-transition { navigation: auto; }';
+        document.head.append(transition);
+      }
+      try {
+        const theme = localStorage.getItem('portfolio-theme');
+        if (theme === 'light' || theme === 'dark')
+          document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip button" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <div class="shell header-row">
+        <a href="/" class="wordmark">
+          <strong aria-hidden="true">AH.</strong>
+          <span>Amjad Hossain</span>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          {links.map(({ label, url, active }) => (
+            <a
+              href={url}
+              aria-current={
+                active ? (pathname === url ? 'page' : 'true') : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="header-actions">
+          <label class="theme" hidden>
+            <span class="sr-only">Color theme</span>
+            <select aria-label="Color theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <a class="button header-contact" href="/contact/">
+            Contact <ArrowUpRight size={16} />
+          </a>
+          <details class="mobile-nav">
+            <summary>
+              <Menu size={20} /> Menu
+            </summary>
+            <nav aria-label="Mobile navigation">
+              {links.map(({ label, url, active }) => (
+                <a
+                  href={url}
+                  aria-current={
+                    active ? (pathname === url ? 'page' : 'true') : undefined
+                  }
+                >
+                  {label}
+                </a>
+              ))}
+              <a href="/contact/">Contact</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+      <div id="progress" aria-hidden="true"></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer id="contact" class="site-footer">
+      <div class="shell footer-row">
+        <div>
+          <h2>Let’s talk engineering.</h2>
+          <p>© {new Date().getUTCFullYear()} Amjad Hossain</p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="/contact/">Contact</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={profile.github}>GitHub</a>
+          <a href="/writing/">Writing</a>
+        </nav>
+        <a href={home ? '#home' : '#main'}>Back to top ↑</a>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
