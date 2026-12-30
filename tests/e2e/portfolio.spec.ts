@@ -1,6 +1,60 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('mobile homepage stays stable while fonts and theme controls load', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Chromium exposes the Layout Instability API.',
+  );
+  await page.setViewportSize({ width: 393, height: 851 });
+  await page.route(/\.(?:woff2|js)$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    await route.continue();
+  });
+  await page.goto('/');
+  await expect(
+    page.getByRole('combobox', { name: 'Color theme' }),
+  ).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const cls = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let maximum = 0;
+        let session = 0;
+        let first = 0;
+        let previous = 0;
+        const observer = new PerformanceObserver((entries) => {
+          for (const entry of entries.getEntries()) {
+            const shift = entry as PerformanceEntry & {
+              hadRecentInput: boolean;
+              value: number;
+            };
+            if (shift.hadRecentInput) continue;
+            const time = shift.startTime;
+            if (!session || time - previous > 1000 || time - first > 5000) {
+              first = time;
+              session = 0;
+            }
+            previous = time;
+            session += shift.value;
+            maximum = Math.max(maximum, session);
+          }
+        });
+        observer.observe({ type: 'layout-shift', buffered: true });
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            observer.disconnect();
+            resolve(maximum);
+          }),
+        );
+      }),
+  );
+  expect(cls).toBeLessThanOrEqual(0.1);
+});
+
 test('migration labels fit their boxes and the community CTA uses olive', async ({
   page,
 }) => {

@@ -1,7 +1,7 @@
 const select = document.querySelector<HTMLSelectElement>('.theme select');
 if (select) {
   select.value = document.documentElement.dataset.theme ?? 'system';
-  select.closest('label')?.removeAttribute('hidden');
+  select.closest('label')?.removeAttribute('data-pending');
   select.addEventListener('change', () => {
     const { value } = select;
     if (value === 'system') delete document.documentElement.dataset.theme;
